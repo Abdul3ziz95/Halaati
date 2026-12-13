@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_support">الدعم والاستفسار والاقتراحات</string>
+    <string name="nav_share_app">مشاركة التطبيق</string>
+    <string name="drawer_tagline">قطّع • احفظ • شارك</string>
+    <string name="home_tools">الأدوات</string>
+    <string name="about_contact">تواصل مع المطور</string>
+    <string name="share_app_text">جرّب حالاتـي — قطّع الفيديوهات الطويلة إلى مقاطع لحالات واتساب واحفظ الحالات التي تشاهدها. مجاني، بدون إنترنت، بدون إعلانات.\nالتحميل: https://halaati.pages.dev/</string>
+    <string name="timeline_title">معاينة التقطيع</string>
+    <string name="posted_badge">تم النشر ✓</string>
+    <string name="next_badge">التالي</string>
+    <string name="undo_action">تراجع</string>
+    <string name="share_next_part">مشاركة المقطع التالي</string>
+    <string name="posting_note">يُعلَّم المقطع كمنشور عند مشاركته. استخدم «تراجع» إذا ألغيت النشر.</string>
+    <string name="recent_splits">التقطيعات الأخيرة</string>
+    <string name="recent_empty">ستظهر تقطيعاتك المكتملة هنا.</string>
+    <string name="clear_history">مسح سجل التقطيعات</string>
+    <string name="history_cleared">تم مسح سجل التقطيعات</string>
+    <string name="settings_gallery_save">حفظ المقاطع في المعرض تلقائياً</string>
+    <string name="gallery_save_hint">عند الإيقاف تبقى المقاطع خاصة حتى تحفظها يدوياً.</string>
+    <string name="save_all_gallery">حفظ الكل في المعرض</string>
+    <string name="gallery_saved_count">تم حفظ %1$d مقطع في المعرض</string>
+    <string name="filter_recent">الأخيرة</string>
+    <string name="filter_voice">الصوتية</string>
+    <string name="parts_count">%1$d مقاطع</string>
+</resources>
