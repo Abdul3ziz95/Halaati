@@ -5,14 +5,17 @@ package com.abdul3ziz.halaati.ui
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -38,12 +41,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
+import com.abdul3ziz.halaati.BuildConfig
 import com.abdul3ziz.halaati.R
 import com.abdul3ziz.halaati.core.AppContainer
+import com.abdul3ziz.halaati.share.ShareHelper
 import com.abdul3ziz.halaati.ui.screens.AboutScreen
 import com.abdul3ziz.halaati.ui.screens.HomeScreen
 import com.abdul3ziz.halaati.ui.screens.ViewerScreen
@@ -51,6 +60,9 @@ import com.abdul3ziz.halaati.ui.screens.saved.SavedScreen
 import com.abdul3ziz.halaati.ui.screens.settings.SettingsScreen
 import com.abdul3ziz.halaati.ui.screens.split.SplitScreen
 import com.abdul3ziz.halaati.ui.screens.status.StatusScreen
+import com.abdul3ziz.halaati.ui.theme.BrandBlue
+import com.abdul3ziz.halaati.ui.theme.BrandGreen
+import com.abdul3ziz.halaati.ui.theme.BrandTeal
 import kotlinx.coroutines.launch
 
 object Routes {
@@ -77,6 +89,7 @@ fun HalaatiRoot(container: AppContainer) {
         val backStack = remember { mutableStateListOf(Routes.HOME) }
         val route = backStack.last()
         val snackbar = remember { SnackbarHostState() }
+        val context = LocalContext.current
         var showLanguage by remember { mutableStateOf(false) }
 
         fun navigate(r: String) {
@@ -91,6 +104,11 @@ fun HalaatiRoot(container: AppContainer) {
 
         fun pop() {
             if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        }
+
+        fun notify(res: Int) {
+            val msg = context.getString(res)
+            scope.launch { snackbar.showSnackbar(msg) }
         }
 
         BackHandler(enabled = backStack.size > 1 || drawerState.isOpen) {
@@ -110,16 +128,33 @@ fun HalaatiRoot(container: AppContainer) {
             drawerState = drawerState,
             drawerContent = {
                 ModalDrawerSheet {
-                    Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painterResource(R.drawable.ic_logo), null,
-                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp),
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                    Box(
+                        Modifier.fillMaxWidth().padding(16.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Brush.linearGradient(listOf(BrandGreen, BrandTeal, BrandBlue)))
+                            .padding(20.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painterResource(R.drawable.ic_logo), null,
+                                tint = Color.White, modifier = Modifier.size(40.dp),
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                Text(
+                                    stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = Color.White,
+                                )
+                                Text(
+                                    stringResource(R.string.drawer_tagline),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.85f),
+                                )
+                            }
+                        }
                     }
-                    HorizontalDivider()
-                    Column(Modifier.padding(vertical = 8.dp)) {
+                    Column(Modifier.padding(vertical = 4.dp)) {
                         entries.forEach { e ->
                             NavigationDrawerItem(
                                 icon = { Icon(painterResource(e.icon), null) },
@@ -132,6 +167,27 @@ fun HalaatiRoot(container: AppContainer) {
                                 modifier = Modifier.padding(horizontal = 12.dp),
                             )
                         }
+                        HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        NavigationDrawerItem(
+                            icon = { Icon(painterResource(R.drawable.ic_chat), null) },
+                            label = { Text(stringResource(R.string.nav_support)) },
+                            selected = false,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                if (!container.share.openUrl(ShareHelper.SUPPORT_URL)) notify(R.string.err_open_failed)
+                            },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(painterResource(R.drawable.ic_share), null) },
+                            label = { Text(stringResource(R.string.nav_share_app)) },
+                            selected = false,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                if (!container.share.shareAppPage()) notify(R.string.err_share_failed)
+                            },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
                         NavigationDrawerItem(
                             icon = { Icon(painterResource(R.drawable.ic_translate), null) },
                             label = { Text(stringResource(R.string.nav_language)) },
@@ -153,6 +209,13 @@ fun HalaatiRoot(container: AppContainer) {
                             modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                    )
                 }
             },
         ) {
@@ -182,7 +245,7 @@ fun HalaatiRoot(container: AppContainer) {
                         route == Routes.STATUS_VIDEOS -> StatusScreen(true, snackbar, ::navigate)
                         route == Routes.SAVED -> SavedScreen(snackbar, ::navigate)
                         route == Routes.SETTINGS -> SettingsScreen(snackbar, ::navigate)
-                        route == Routes.ABOUT -> AboutScreen()
+                        route == Routes.ABOUT -> AboutScreen(snackbar)
                         route.startsWith("viewer?") -> ViewerScreen(route, snackbar)
                     }
                 }
