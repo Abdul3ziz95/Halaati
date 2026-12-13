@@ -235,8 +235,10 @@ class SplitEngine(private val context: Context, private val media: MediaReposito
     }
 
     private fun galleryName(title: String, number: Int): String {
-        val safe = title.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").trim('.', ' ').take(40).ifBlank { "video" }
+        val safe = title.filter { it.isLetterOrDigit() || it == ' ' || it == '.' || it == '_' || it == '-' }
+            .trim('.', ' ').take(40).ifBlank { "video" }
         return safe + "_part" + String.format(Locale.US, "%02d", number) + ".mp4"
+    
     }
 
     private fun mapError(e: Exception): Msg = when (e) {
