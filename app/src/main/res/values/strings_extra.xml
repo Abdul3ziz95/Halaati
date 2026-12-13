@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_support">Support &amp; suggestions</string>
+    <string name="nav_share_app">Share app</string>
+    <string name="drawer_tagline">Split • Save • Share</string>
+    <string name="home_tools">Tools</string>
+    <string name="about_contact">Contact the developer</string>
+    <string name="share_app_text">Meet Halaati — split long videos into WhatsApp status clips and save the statuses you watch. Free, offline, no ads.\nDownload: https://halaati.pages.dev/</string>
+    <string name="timeline_title">Cut preview</string>
+    <string name="posted_badge">Posted ✓</string>
+    <string name="next_badge">Next</string>
+    <string name="undo_action">Undo</string>
+    <string name="share_next_part">Share next part</string>
+    <string name="posting_note">A part is marked as posted when you share it. Use Undo if you backed out.</string>
+    <string name="recent_splits">Recent splits</string>
+    <string name="recent_empty">Your finished splits will appear here.</string>
+    <string name="clear_history">Clear recent splits</string>
+    <string name="history_cleared">Recent splits cleared</string>
+    <string name="settings_gallery_save">Save clips to gallery automatically</string>
+    <string name="gallery_save_hint">When off, clips stay private until you save them.</string>
+    <string name="save_all_gallery">Save all to gallery</string>
+    <string name="gallery_saved_count">%1$d clips saved to the gallery</string>
+    <string name="filter_recent">Recent</string>
+    <string name="filter_voice">Voice</string>
+    <string name="parts_count">%1$d parts</string>
+</resources>
