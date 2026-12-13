@@ -1,0 +1,47 @@
+name: Unpack and Build
+
+# Phone-only helper: upload Halaati.zip to the repo root, then run this workflow.
+# It extracts the full source, commits it, runs unit tests and builds the debug APK.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project source
+        run: |
+          if [ ! -f Halaati.zip ]; then
+            echo "::error::Halaati.zip not found at the repository root. Upload it first."
+            exit 1
+          fi
+          unzip -o Halaati.zip -d .
+          rm Halaati.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Halaati source tree"
+          git push
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle 9.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Build debug APK and run unit tests
+        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Halaati-debug-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
