@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -63,11 +65,30 @@ val LocalContainer = staticCompositionLocalOf<AppContainer> { error("AppContaine
 fun Msg.text(): String = stringResource(res, *args.toTypedArray())
 
 @Composable
+fun SectionHeader(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(vertical = 4.dp),
+    )
+}
+
+@Composable
 fun HomeCard(modifier: Modifier, iconRes: Int, title: String, desc: String, onClick: () -> Unit) {
-    ElevatedCard(modifier = modifier, onClick = onClick, shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Icon(painterResource(iconRes), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
-            Spacer(Modifier.height(12.dp))
+    ElevatedCard(modifier = modifier, onClick = onClick, shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(18.dp)) {
+            Box(
+                Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(iconRes), null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(25.dp),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
             Text(title, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -82,18 +103,23 @@ fun EmptyState(iconRes: Int, title: String, body: String, actionLabel: String? =
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            painterResource(iconRes), null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-            modifier = Modifier.size(76.dp),
-        )
-        Spacer(Modifier.height(16.dp))
+        Box(
+            Modifier.size(96.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(iconRes), null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(44.dp),
+            )
+        }
+        Spacer(Modifier.height(18.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            Button(onClick = onAction) { Text(actionLabel) }
+            Button(onClick = onAction, shape = RoundedCornerShape(14.dp)) { Text(actionLabel) }
         }
     }
 }
@@ -102,6 +128,7 @@ fun EmptyState(iconRes: Int, title: String, body: String, actionLabel: String? =
 fun ErrorCard(msg: Msg, onRetry: (() -> Unit)? = null) {
     Card(
         Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -137,7 +164,6 @@ fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> Str
     }
 }
 
-/** Ordered-share target chooser: direct WhatsApp / Business when installed + system sheet. */
 @Composable
 fun ShareTargetDialog(multiple: Boolean, targets: List<ShareTarget>, onPick: (ShareTarget) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -175,7 +201,6 @@ fun ShareTargetDialog(multiple: Boolean, targets: List<ShareTarget>, onPick: (Sh
     )
 }
 
-/** Local video preview / playback with Media3 ExoPlayer (no network involved). */
 @OptIn(UnstableApi::class)
 @Composable
 fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
@@ -201,7 +226,6 @@ fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
     )
 }
 
-/** Downsampled thumbnail for any content/file URI; graceful placeholder while loading. */
 @Composable
 fun Thumb(uri: Uri, isVideo: Boolean, modifier: Modifier = Modifier, maxPx: Int = 384, contentScale: ContentScale = ContentScale.Crop) {
     val container = LocalContainer.current
