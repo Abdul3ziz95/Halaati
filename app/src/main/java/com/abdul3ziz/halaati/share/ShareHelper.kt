@@ -39,10 +39,12 @@ class ShareHelper(private val context: Context) {
             if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris[0])
             else putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            // ClipData carries the grant to every URI on all receivers, not just the first.
-            clipData = ClipData.newRawUri("media", uris[0])
-            uris.drop(1).forEach { clipData.addItem(ClipData.Item(it)) }
         }
+        // ClipData carries the read grant for EVERY uri to the receiving app, not just the first.
+        // Built in a local non-null variable: Intent.clipData getter is nullable (ClipData?).
+        val data = ClipData.newRawUri("media", uris[0])
+        uris.drop(1).forEach { data.addItem(ClipData.Item(it)) }
+        send.clipData = data
         val intent = when (target) {
             ShareTarget.SHEET -> Intent.createChooser(send, null)
             ShareTarget.WHATSAPP -> direct(send, WhatsAppApp.PERSONAL.pkg)
